@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Qabyl - Appointment booking</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="screen-gallery" aria-label="Appointment booking screens">
+      <section
+        class="app-screen home-screen"
+        aria-labelledby="doctors-title"
+        data-node-id="2:2"
+      >
+        <h1 class="screen-title" id="doctors-title" data-node-id="2:3">
+          Qabyl— Doctors
+        </h1>
+        <p class="screen-subtitle" data-node-id="5:2">
+          Choose a specialist
+        </p>
+        <div class="doctor-list" role="group" aria-label="Available doctors">
+          <button
+            class="doctor-card"
+            type="button"
+            aria-pressed="false"
+            data-node-id="2:4"
+          >
+            <span class="doctor-copy">
+              <span class="doctor-name">Dr. Aida — Therapist</span>
+              <span class="doctor-helper" data-node-id="5:3">
+                Next available: Today
+              </span>
+            </span>
+          </button>
+          <button
+            class="doctor-card"
+            type="button"
+            aria-pressed="false"
+            data-node-id="2:6"
+          >
+            <span class="doctor-name">Dr. Timur — Dentist</span>
+          </button>
+        </div>
+        <p class="flow-helper">Select a doctor, then choose a time.</p>
+        <div class="appointment-summary" aria-label="Your appointment">
+          <p class="summary-eyebrow">YOUR APPOINTMENT</p>
+          <div class="summary-values">
+            <div class="summary-doctor-group">
+              <p class="summary-doctor">Choose a doctor</p>
+              <p class="summary-date">Today</p>
+            </div>
+            <p class="summary-time">Choose a time</p>
+          </div>
+          <p class="summary-hint">Select a doctor to get started.</p>
+        </div>
+        <button class="book-button" type="button" data-node-id="2:8">
+          Book appointment
+        </button>
+        <p class="confirmation-message" role="status" aria-live="polite" hidden></p>
+      </section>
+
+      <section
+        class="app-screen slot-screen"
+        aria-labelledby="time-title"
+        data-node-id="2:10"
+      >
+        <h1 class="screen-title" id="time-title" data-node-id="2:11">
+          Select Time
+        </h1>
+        <p class="screen-subtitle" data-node-id="5:4">
+          Available times today
+        </p>
+        <div
+          class="time-list"
+          role="group"
+          aria-label="Available appointment times"
+        >
+          <button
+            class="time-option"
+            type="button"
+            aria-pressed="false"
+            data-node-id="2:16"
+          >
+            10:00
+          </button>
+          <button
+            class="time-option"
+            type="button"
+            aria-pressed="false"
+            data-node-id="2:12"
+          >
+            12:00
+          </button>
+          <button
+            class="time-option"
+            type="button"
+            aria-pressed="false"
+            data-node-id="2:14"
+          >
+            15:00
+          </button>
+        </div>
+        <a class="change-doctor" href="#doctors-title">Change doctor</a>
+        <div class="appointment-summary" aria-label="Your appointment">
+          <p class="summary-eyebrow">YOUR APPOINTMENT</p>
+          <div class="summary-values">
+            <div class="summary-doctor-group">
+              <p class="summary-doctor">Choose a doctor</p>
+              <p class="summary-date">Today</p>
+            </div>
+            <p class="summary-time">Choose a time</p>
+          </div>
+          <p class="summary-hint">Select a doctor to get started.</p>
+        </div>
+        <button class="book-button" type="button">
+          Book appointment
+        </button>
+        <p class="confirmation-message" role="status" aria-live="polite" hidden></p>
+      </section>
+    </main>
+    <script>
+      const doctorCards = document.querySelectorAll(".doctor-card");
+      const timeOptions = document.querySelectorAll(".time-option");
+      const bookButtons = document.querySelectorAll(".book-button");
+      const summaries = document.querySelectorAll(".appointment-summary");
+      const confirmationMessages = document.querySelectorAll(
+        ".confirmation-message",
+      );
+
+      function updateSummaries() {
+        const selectedDoctor = document.querySelector(
+          ".doctor-card[aria-pressed='true'] .doctor-name",
+        );
+        const selectedTime = document.querySelector(
+          ".time-option[aria-pressed='true']",
+        );
+        const doctorName = selectedDoctor
+          ? selectedDoctor.textContent.trim()
+          : "Choose a doctor";
+        const timeLabel = selectedTime
+          ? selectedTime.textContent.trim()
+          : "Choose a time";
+        const hint = !selectedDoctor
+          ? "Select a doctor to get started."
+          : !selectedTime
+            ? "Select a time to complete your appointment."
+            : "Your appointment is ready to book.";
+
+        summaries.forEach((summary) => {
+          summary.querySelector(".summary-doctor").textContent = doctorName;
+          summary.querySelector(".summary-time").textContent = timeLabel;
+          summary.querySelector(".summary-hint").textContent = hint;
+        });
+      }
+
+      function selectOption(options, selectedOption) {
+        options.forEach((option) => {
+          option.setAttribute(
+            "aria-pressed",
+            String(option === selectedOption),
+          );
+        });
+        confirmationMessages.forEach((message) => {
+          message.hidden = true;
+          message.textContent = "";
+        });
+        updateSummaries();
+      }
+
+      doctorCards.forEach((card) => {
+        card.addEventListener("click", () => selectOption(doctorCards, card));
+      });
+
+      timeOptions.forEach((option) => {
+        option.addEventListener("click", () => selectOption(timeOptions, option));
+      });
+
+      bookButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const selectedDoctor = document.querySelector(
+            ".doctor-card[aria-pressed='true'] .doctor-name",
+          );
+          const selectedTime = document.querySelector(
+            ".time-option[aria-pressed='true']",
+          );
+          const message = button.parentElement.querySelector(
+            ".confirmation-message",
+          );
+
+          if (!selectedDoctor || !selectedTime) {
+            message.textContent =
+              "Please choose a doctor and an appointment time.";
+          } else {
+            message.textContent =
+              `Appointment booked with ${selectedDoctor.textContent.trim()} at ${selectedTime.textContent.trim()}.`;
+          }
+          message.hidden = false;
+        });
+      });
+    </script>
+  </body>
+</html>
